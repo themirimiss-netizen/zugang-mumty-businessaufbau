@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUMTY Business-Aufbauprogramm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdf6f3; --card: #ffffff; --ink: #3a2f30; --ink-soft: #7a6b6c;
+  --blush: #f3d9d6; --blush-deep: #e3a9a8; --rose: #c97b86; --rose-deep: #a85b68;
+  --gold: #d4a24a; --gold-deep: #9c7328; --gold-pale: #faf1de; --line: #eee0d8;
+  --sage: #7da398; --sage-deep: #5e8478; --apricot: #e97d69; --copper: #9f634e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Lato', sans-serif; line-height: 1.6; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 48px 24px 80px; }
+.brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
+.brand-row video { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.brand-name { font-family: 'Fraunces', serif; font-size: 15px; letter-spacing: .15em; color: var(--copper); text-transform: uppercase; border-bottom: 1px solid var(--sage); padding-bottom: 2px; }
+h1 { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 600; margin: 0 0 8px; }
+.intro { font-size: 15.5px; color: var(--ink-soft); max-width: 52ch; margin: 0 0 36px; }
+.card-link { text-decoration: none; display: block; margin-bottom: 14px; }
+.card { background: var(--card); border: 0.5px solid var(--line); border-radius: 16px; padding: 22px 24px; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 6px 16px rgba(169,91,104,.06); transition: transform .15s ease, box-shadow .15s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(169,91,104,.12); }
+.card-number { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--rose-deep); margin: 0 0 4px; }
+.card-title { font-family: 'Fraunces', serif; font-size: 19px; color: var(--ink); margin: 0; }
+.card.disabled { opacity: .5; pointer-events: none; }
+.card.disabled .card-title::after { content: " (folgt in Kürze)"; font-size: 13px; font-family: 'Lato', sans-serif; color: var(--ink-soft); }
+.footer-note { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: 40px; }
+
+/* Passwort-Gate */
+.gate-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+.gate-box { background: var(--card); border-radius: 18px; padding: 36px 30px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 12px 40px rgba(58,47,48,.15); }
+.gate-title { font-family: 'Fraunces', serif; font-size: 21px; margin: 0 0 8px; color: var(--ink); }
+.gate-sub { font-size: 14px; color: var(--ink-soft); margin: 0 0 20px; }
+.gate-box input { width: 100%; border: 0.5px solid var(--line); border-radius: 10px; padding: 12px 14px; font-family: 'Lato', sans-serif; font-size: 15px; margin-bottom: 12px; text-align: center; }
+.gate-box input:focus { outline: none; border-color: var(--rose); }
+.gate-btn { width: 100%; background: linear-gradient(135deg, var(--apricot), var(--rose)); color: #fff; border: none; font-weight: 700; font-size: 14px; padding: 12px; border-radius: 22px; cursor: pointer; box-shadow: 0 4px 14px rgba(201,123,134,.35); }
+.gate-error { font-size: 13px; color: var(--rose-deep); margin-top: 10px; display: none; }
+#content { display: none; }
+.card-badge { display: inline-block; font-size: 11px; font-weight: 700; color: var(--sage-deep); background: var(--gold-pale); padding: 3px 10px; border-radius: 10px; margin-top: 6px; }
+.name-step { display: none; }
+</style>
+</head>
+<body>
+
+<div class="gate-overlay" id="gate-overlay">
+  <div class="gate-box" id="gate-step">
+    <p class="gate-title">Willkommen bei MUMTY</p>
+    <p class="gate-sub">Gib deinen Zugangscode ein, um zu deinem Business-Aufbauprogramm zu gelangen.</p>
+    <input id="gate-input" type="password" placeholder="Zugangscode" onkeydown="if(event.key==='Enter')checkPassword()">
+    <button class="gate-btn" onclick="checkPassword()">Zugang freischalten</button>
+    <p class="gate-error" id="gate-error">Das war leider nicht der richtige Code — versuch es nochmal.</p>
+  </div>
+  <div class="gate-box name-step" id="name-step">
+    <p class="gate-title">Schön, dass du da bist!</p>
+    <p class="gate-sub">Wie dürfen wir dich nennen? So musst du deinen Namen in keinem der Programme nochmal eintippen.</p>
+    <input id="name-input" type="text" placeholder="Dein Vorname" maxlength="20" onkeydown="if(event.key==='Enter')submitName()">
+    <button class="gate-btn" onclick="submitName()">Los geht's</button>
+  </div>
+</div>
+
+<div id="content">
+  <div class="wrap">
+    <div class="brand-row">
+      <video autoplay loop muted playsinline><source src="mumty-logo-animation.mp4" type="video/mp4"></video>
+      <span class="brand-name">Mumty</span>
+    </div>
+
+    <h1>Hallo <span id="hub-name-slot">du</span> 👋</h1>
+    <p class="intro">Sechs Programme, ein roter Faden — von der Positionierung bis zum Launch. Klick dich rein, wo du gerade stehst.</p>
+
+    <a class="card-link" data-base="https://mumty-businessaufbau-01.netlify.app/" data-key="pos">
+      <div class="card">
+        <p class="card-number">Programm 1</p>
+        <p class="card-title">Positionierung</p>
+        <span class="card-badge" style="display:none;">✓ abgeschlossen</span>
+      </div>
+    </a>
+
+    <a class="card-link" data-base="https://mumty-businessaufbau-02.netlify.app/" data-key="om">
+      <div class="card">
+        <p class="card-number">Programm 2</p>
+        <p class="card-title">Online Marketing</p>
+        <span class="card-badge" style="display:none;">✓ abgeschlossen</span>
+      </div>
+    </a>
+
+    <a class="card-link" data-base="https://mumty-businessaufbau-03.netlify.app/" data-key="vt">
+      <div class="card">
+        <p class="card-number">Programm 3</p>
+        <p class="card-title">Preisfindung, Verkauf, Technik</p>
+        <span class="card-badge" style="display:none;">✓ abgeschlossen</span>
+      </div>
+    </a>
+
+    <a class="card-link" data-base="https://mumty-businessaufbau-04.netlify.app/" data-key="sk">
+      <div class="card">
+        <p class="card-number">Programm 4</p>
+        <p class="card-title">Skalierung und Business-Optimierung</p>
+        <span class="card-badge" style="display:none;">✓ abgeschlossen</span>
+      </div>
+    </a>
+
+    <a class="card-link" data-base="https://mumty-businessaufbau-05.netlify.app/" data-key="ki">
+      <div class="card">
+        <p class="card-number">Programm 5</p>
+        <p class="card-title">KI-Tools für dein Business</p>
+        <span class="card-badge" style="display:none;">✓ abgeschlossen</span>
+      </div>
+    </a>
+
+    <a class="card-link" data-base="https://mumty-businessaufbau-06.netlify.app/" data-key="la">
+      <div class="card">
+        <p class="card-number">Programm 6</p>
+        <p class="card-title">Launch</p>
+        <span class="card-badge" style="display:none;">✓ abgeschlossen</span>
+      </div>
+    </a>
+
+    <p class="footer-note">MUMTY · Women & Mothers Heart Creative Business</p>
+  </div>
+</div>
+
+<script>
+// Zugangscode hier ändern, wenn eine neue Kohorte startet:
+const ACCESS_CODE = "mumty2026";
+
+function checkPassword() {
+  const val = document.getElementById('gate-input').value.trim();
+  if (val === ACCESS_CODE) {
+    localStorage.setItem('mumty_hub_access', 'granted');
+    showNameOrContent();
+  } else {
+    document.getElementById('gate-error').style.display = 'block';
+  }
+}
+
+function submitName() {
+  const val = document.getElementById('name-input').value.trim();
+  if (!val) return;
+  localStorage.setItem('mumty_hub_name', val);
+  showContent();
+}
+
+function showNameOrContent() {
+  const name = localStorage.getItem('mumty_hub_name');
+  if (name) { showContent(); return; }
+  document.getElementById('gate-step').style.display = 'none';
+  document.getElementById('name-step').style.display = 'block';
+}
+
+function showContent() {
+  document.getElementById('gate-overlay').style.display = 'none';
+  document.getElementById('content').style.display = 'block';
+  const name = localStorage.getItem('mumty_hub_name');
+  if (name) {
+    document.getElementById('hub-name-slot').textContent = name;
+    document.querySelectorAll('.card-link').forEach(a => {
+      a.href = a.dataset.base + '?n=' + encodeURIComponent(name);
+    });
+  } else {
+    document.querySelectorAll('.card-link').forEach(a => { a.href = a.dataset.base; });
+  }
+}
+
+// ?done=XX Parameter auswerten (kommt von "Zurück zur Startseite" nach Programm-Abschluss)
+try {
+  const params = new URLSearchParams(window.location.search);
+  const done = params.get('done');
+  if (done) {
+    const doneList = JSON.parse(localStorage.getItem('mumty_hub_done') || '[]');
+    if (!doneList.includes(done)) { doneList.push(done); localStorage.setItem('mumty_hub_done', JSON.stringify(doneList)); }
+  }
+  const doneList2 = JSON.parse(localStorage.getItem('mumty_hub_done') || '[]');
+  document.querySelectorAll('.card-link').forEach(a => {
+    if (doneList2.includes(a.dataset.key)) {
+      a.querySelector('.card-badge').style.display = 'inline-block';
+    }
+  });
+} catch(e) {}
+
+// Zugang bleibt im Browser gespeichert
+if (localStorage.getItem('mumty_hub_access') === 'granted') {
+  showNameOrContent();
+}
+</script>
+
+</body>
+</html>
